@@ -24,6 +24,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchInput: EditText
     private lateinit var clipboardPreview: TextView
     private lateinit var saveClipboardButton: Button
+    private lateinit var clearButton: Button
     private var entries: List<ClipEntry> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         searchInput = findViewById(R.id.searchInput)
         clipboardPreview = findViewById(R.id.clipboardPreview)
         saveClipboardButton = findViewById(R.id.saveClipboardButton)
+        clearButton = findViewById(R.id.clearButton)
 
         adapter = ClipboardAdapter(
             onCopy = { copyEntry(it) },
@@ -46,7 +48,7 @@ class MainActivity : AppCompatActivity() {
         listView.adapter = adapter
 
         saveClipboardButton.setOnClickListener { saveCurrentClipboard() }
-        findViewById<Button>(R.id.clearButton).setOnClickListener { confirmClear() }
+        clearButton.setOnClickListener { confirmClear() }
         searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -154,5 +156,6 @@ class MainActivity : AppCompatActivity() {
         countView.text = "ЗАПИСЕЙ: ${visible.size}"
         emptyView.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
         listView.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE
+        clearButton.visibility = if (entries.isEmpty()) View.GONE else View.VISIBLE
     }
 }

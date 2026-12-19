@@ -1,167 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:background="@color/bunker_bg"
-    android:fitsSystemWindows="true"
-    android:padding="@dimen/bunker_screen_padding"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/bunker_bg"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-        <LinearLayout
-            android:orientation="vertical"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1">
-            <TextView
-                android:text="@string/app_name"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="@color/bunker_text"
-                android:letterSpacing="0.04"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-            <TextView
-                android:text="Локальная история текста"
-                android:textSize="11sp"
-                android:textColor="@color/bunker_text_muted"
-                android:layout_marginTop="2dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </LinearLayout>
-        <TextView
-            android:text="LOCAL"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="@color/bunker_red"
-            android:background="@drawable/bunker_badge_outline"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-    </LinearLayout>
-
-    <TextView
-        android:text="Android не даёт приложениям читать буфер обмена в фоне. Сохраняй текст кнопкой ниже или через «Поделиться → Bunker Clipboard» из любого приложения."
-        android:textSize="11sp"
-        android:textColor="@color/bunker_text_secondary"
-        android:background="@drawable/bunker_card"
-        android:padding="12dp"
-        android:lineSpacingExtra="3dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"/>
-
-    <LinearLayout
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@drawable/bunker_card"
-        android:padding="12dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp">
-        <TextView
-            android:text="ТЕКУЩИЙ БУФЕР ОБМЕНА"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="@color/bunker_text_muted"
-            android:letterSpacing="0.08"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-        <TextView
-            android:id="@+id/clipboardPreview"
-            android:text="Проверяем буфер…"
-            android:textSize="13sp"
-            android:textColor="@color/bunker_text"
-            android:maxLines="4"
-            android:ellipsize="end"
-            android:lineSpacingExtra="3dp"
+        android:paddingStart="@dimen/bunker_screen_padding"
+        android:paddingEnd="@dimen/bunker_screen_padding"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"/>
-        <Button
-            android:id="@+id/saveClipboardButton"
-            android:text="СОХРАНИТЬ ИЗ БУФЕРА"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:textColor="@color/bunker_text"
-            android:background="@drawable/bunker_button_primary"
-            android:textAllCaps="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:text="@string/app_name"
+                    android:textColor="@color/bunker_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Локальная история текста"
+                    android:textColor="@color/bunker_text_muted"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bunker_badge_outline"
+                android:paddingStart="10dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="5dp"
+                android:text="LOCAL"
+                android:textColor="@color/bunker_red"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="@dimen/bunker_touch_target"
-            android:layout_marginTop="10dp"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bunker_card"
+            android:lineSpacingExtra="2dp"
+            android:padding="12dp"
+            android:text="Android не даёт читать буфер в фоне — сохраняй текст кнопкой ниже или через «Поделиться → Bunker Clipboard»."
+            android:textColor="@color/bunker_text_secondary"
+            android:textSize="11sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bunker_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.1"
+                android:text="ТЕКУЩИЙ БУФЕР ОБМЕНА"
+                android:textColor="@color/bunker_text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/clipboardPreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="3dp"
+                android:maxLines="3"
+                android:text="Проверяем буфер…"
+                android:textColor="@color/bunker_text"
+                android:textSize="13sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveClipboardButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0.04"
+                android:text="СОХРАНИТЬ ИЗ БУФЕРА"
+                android:textAllCaps="true"
+                android:textColor="@color/bunker_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/bunker_red"
+                app:cornerRadius="12dp"
+                app:rippleColor="#33ffffff" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/searchInput"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bunker_search"
+            android:hint="Поиск по истории"
+            android:inputType="text"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:singleLine="true"
+            android:textColor="@color/bunker_text"
+            android:textColorHint="@color/bunker_text_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/countView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
+            android:letterSpacing="0.1"
+            android:text="ЗАПИСЕЙ: 0"
+            android:textColor="@color/bunker_text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/clipList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
+
+            <TextView
+                android:id="@+id/emptyView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:background="@drawable/bunker_card"
+                android:gravity="center"
+                android:lineSpacingExtra="3dp"
+                android:padding="20dp"
+                android:text="История пока пустая.\nСкопируй текст и нажми «Сохранить из буфера»\nили поделись текстом в Bunker Clipboard."
+                android:textColor="@color/bunker_text_muted"
+                android:textSize="12sp" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearButton"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:letterSpacing="0.04"
+            android:text="ОЧИСТИТЬ ВСЁ"
+            android:textAllCaps="true"
+            android:textColor="@color/bunker_text_secondary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:backgroundTint="@android:color/transparent"
+            app:cornerRadius="12dp"
+            app:rippleColor="#22ffffff"
+            app:strokeColor="@color/bunker_border"
+            app:strokeWidth="1dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Данные хранятся только на устройстве. Интернет не используется."
+            android:textColor="@color/bunker_text_muted"
+            android:textSize="10sp" />
     </LinearLayout>
-
-    <EditText
-        android:id="@+id/searchInput"
-        android:hint="Поиск по истории"
-        android:textSize="13sp"
-        android:textColor="@color/bunker_text"
-        android:textColorHint="@color/bunker_text_muted"
-        android:background="@drawable/bunker_row"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:singleLine="true"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="12dp"/>
-
-    <TextView
-        android:id="@+id/countView"
-        android:text="ЗАПИСЕЙ: 0"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        android:textColor="@color/bunker_text_muted"
-        android:letterSpacing="0.08"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="8dp"/>
-
-    <TextView
-        android:id="@+id/emptyView"
-        android:text="История пока пустая.\nСкопируй текст и нажми «Сохранить из буфера» или поделись текстом в Bunker Clipboard."
-        android:textSize="13sp"
-        android:textColor="@color/bunker_text_muted"
-        android:gravity="center"
-        android:lineSpacingExtra="3dp"
-        android:background="@drawable/bunker_card"
-        android:padding="18dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/clipList"
-        android:clipToPadding="false"
-        android:paddingBottom="8dp"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
-
-    <Button
-        android:id="@+id/clearButton"
-        android:text="ОЧИСТИТЬ ВСЁ"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:textColor="@color/bunker_text_secondary"
-        android:background="@drawable/bunker_button_secondary"
-        android:textAllCaps="false"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/bunker_touch_target"
-        android:layout_marginTop="6dp"/>
-
-    <TextView
-        android:text="Данные хранятся только на устройстве. Интернет не используется."
-        android:textSize="10sp"
-        android:textColor="@color/bunker_text_muted"
-        android:gravity="center"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"/>
-</LinearLayout>
+</FrameLayout>
