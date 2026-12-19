@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -25,6 +26,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var clipboardPreview: TextView
     private lateinit var saveClipboardButton: Button
     private lateinit var clearButton: Button
+    private lateinit var autoSaveSwitch: SwitchCompat
+    private val prefs by lazy { getSharedPreferences("bunker_clipboard", MODE_PRIVATE) }
+    private var lastClipboardText: String = ""
     private var entries: List<ClipEntry> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +42,16 @@ class MainActivity : AppCompatActivity() {
         clipboardPreview = findViewById(R.id.clipboardPreview)
         saveClipboardButton = findViewById(R.id.saveClipboardButton)
         clearButton = findViewById(R.id.clearButton)
+        autoSaveSwitch = findViewById(R.id.autoSaveSwitch)
+
+        lastClipboardText = prefs.getString("last_clipboard", "").orEmpty()
+        autoSaveSwitch.isChecked = prefs.getBoolean("auto_save", true)
+        autoSaveSwitch.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("auto_save", checked).apply()
+            if (checked && hasWindowFocus()) {
+                window.decorView.post { captureClipboard(autoSave = true) }
+            }
+        }
 
         adapter = ClipboardAdapter(
             onCopy = { copyEntry(it) },
@@ -68,7 +82,23 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshClipboardPreview()
+        // On Android 10+ the clipboard is readable only when the window has focus.
+        window.decorView.postDelayed({
+            if (hasWindowFocus()) {
+                captureClipboard(autoSave = autoSaveSwitch.isChecked)
+            } else {
+                refreshClipboardPreview()
+            }
+        }, 300)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.decorView.post {
+                captureClipboard(autoSave = autoSaveSwitch.isChecked)
+            }
+        }
     }
 
     private fun handleShareIntent(intent: Intent?) {
@@ -76,6 +106,7 @@ class MainActivity : AppCompatActivity() {
         val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
         val (updated, added) = ClipboardStore.add(this, shared)
         entries = updated
+        rememberClipboard(shared.trim())
         if (added != null) {
             Toast.makeText(this, "Текст сохранён в историю", Toast.LENGTH_SHORT).show()
         }
@@ -83,14 +114,20 @@ class MainActivity : AppCompatActivity() {
         render()
     }
 
-    private fun refreshClipboardPreview() {
-        val clipboard = getSystemService(ClipboardManager::class.java)
-        val clip = clipboard?.primaryClip
-        val text = if (clip != null && clip.itemCount > 0) {
-            clip.getItemAt(0)?.coerceToText(this)?.toString().orEmpty().trim()
-        } else {
-            ""
-        }
+    private fun readClipboardText(): String {
+        val clipboard = getSystemService(ClipboardManager::class.java) ?: return ""
+        val clip = clipboard.primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        return clip.getItemAt(0)?.coerceToText(this)?.toString().orEmpty().trim()
+    }
+
+    private fun rememberClipboard(text: String) {
+        if (text == lastClipboardText) return
+        lastClipboardText = text
+        prefs.edit().putString("last_clipboard", text).apply()
+    }
+
+    private fun updatePreview(text: String) {
         if (text.isBlank()) {
             clipboardPreview.text = "Буфер обмена пуст. Скопируй текст в другом приложении и вернись сюда."
             saveClipboardButton.isEnabled = false
@@ -100,18 +137,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveCurrentClipboard() {
-        val clipboard = getSystemService(ClipboardManager::class.java)
-        val clip = clipboard?.primaryClip
-        val text = if (clip != null && clip.itemCount > 0) {
-            clip.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
-        } else {
-            ""
+    private fun refreshClipboardPreview() {
+        updatePreview(readClipboardText())
+    }
+
+    private fun captureClipboard(autoSave: Boolean) {
+        val text = readClipboardText()
+        updatePreview(text)
+        if (text.isBlank() || !autoSave) return
+        if (text == lastClipboardText) return
+        rememberClipboard(text)
+        val (updated, added) = ClipboardStore.add(this, text)
+        entries = updated
+        if (added != null) {
+            Toast.makeText(this, "Добавлено в историю", Toast.LENGTH_SHORT).show()
+            render()
         }
+    }
+
+    private fun saveCurrentClipboard() {
+        val text = readClipboardText()
         if (text.isBlank()) {
             Toast.makeText(this, "Буфер обмена пуст", Toast.LENGTH_SHORT).show()
+            updatePreview(text)
             return
         }
+        rememberClipboard(text)
         val (updated, added) = ClipboardStore.add(this, text)
         entries = updated
         Toast.makeText(this, if (added != null) "Сохранено" else "Не удалось сохранить", Toast.LENGTH_SHORT).show()
@@ -121,6 +172,7 @@ class MainActivity : AppCompatActivity() {
     private fun copyEntry(entry: ClipEntry) {
         val clipboard = getSystemService(ClipboardManager::class.java)
         clipboard?.setPrimaryClip(ClipData.newPlainText("Bunker Clipboard", entry.text))
+        rememberClipboard(entry.text.trim())
         Toast.makeText(this, "Скопировано", Toast.LENGTH_SHORT).show()
     }
 
@@ -142,6 +194,7 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton("ОТМЕНА", null)
             .setPositiveButton("УДАЛИТЬ") { _, _ ->
                 entries = ClipboardStore.clear(this)
+                rememberClipboard(readClipboardText())
                 render()
             }
             .show()
