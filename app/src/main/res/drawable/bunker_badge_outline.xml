@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/bunker_red_soft"/>
-    <corners android:radius="20dp"/>
+    <gradient
+        android:angle="270"
+        android:startColor="@color/bunker_red_deep"
+        android:endColor="@color/bunker_red_soft" />
+    <corners android:radius="20dp" />
     <stroke
         android:width="1dp"
-        android:color="@color/bunker_red"/>
+        android:color="@color/bunker_red" />
 </shape>

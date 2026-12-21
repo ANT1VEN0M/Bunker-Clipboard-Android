@@ -10,8 +10,8 @@ android {
         applicationId = "com.bunker.clipboard"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
 
     val signingStorePath = System.getenv("BUNKER_CLIPBOARD_KEYSTORE_PATH")

@@ -16,23 +16,49 @@ object ClipboardStore {
     private const val PREFS = "bunker_clipboard"
     private const val KEY = "entries"
     private const val MAX_UNPINNED = 200
+    private const val MAX_PINNED = 50
     private const val MAX_TEXT_LENGTH = 200_000
+    private const val MAX_TOTAL_CHARS = 1_000_000
 
     fun load(context: Context): List<ClipEntry> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, null) ?: return emptyList()
         return runCatching {
             val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { index ->
-                val item = array.optJSONObject(index) ?: return@mapNotNull null
-                ClipEntry(
-                    id = item.optString("id").ifBlank { UUID.randomUUID().toString() },
-                    text = item.optString("text"),
-                    createdAt = item.optLong("createdAt", System.currentTimeMillis()),
-                    pinned = item.optBoolean("pinned")
+            val seenIds = HashSet<String>()
+            val result = mutableListOf<ClipEntry>()
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val text = item.optString("text")
+                if (text.isBlank()) continue
+                val createdAt = item.optLong("createdAt", System.currentTimeMillis())
+                val rawId = item.optString("id").trim()
+                val id = when {
+                    rawId.isNotBlank() && seenIds.add(rawId) -> rawId
+                    else -> generateStableId(text, createdAt, seenIds)
+                }
+                result.add(
+                    ClipEntry(
+                        id = id,
+                        text = text,
+                        createdAt = createdAt,
+                        pinned = item.optBoolean("pinned")
+                    )
                 )
-            }.filter { it.text.isNotBlank() }
+            }
+            result
         }.getOrDefault(emptyList())
+    }
+
+    private fun generateStableId(text: String, createdAt: Long, seenIds: MutableSet<String>): String {
+        val base = "$createdAt:$text"
+        var attempt = 0
+        while (true) {
+            val seed = if (attempt == 0) base else "$base#$attempt"
+            val candidate = UUID.nameUUIDFromBytes(seed.toByteArray(Charsets.UTF_8)).toString()
+            if (seenIds.add(candidate)) return candidate
+            attempt++
+        }
     }
 
     private fun save(context: Context, entries: List<ClipEntry>) {
@@ -74,8 +100,21 @@ object ClipboardStore {
 
     private fun trim(entries: MutableList<ClipEntry>) {
         val unpinned = entries.filterNot { it.pinned }
-        if (unpinned.size <= MAX_UNPINNED) return
-        unpinned.drop(MAX_UNPINNED).forEach { entries.remove(it) }
+        if (unpinned.size > MAX_UNPINNED) {
+            unpinned.drop(MAX_UNPINNED).forEach { entries.remove(it) }
+        }
+        val pinned = entries.filter { it.pinned }.sortedByDescending { it.createdAt }
+        if (pinned.size > MAX_PINNED) {
+            pinned.drop(MAX_PINNED).forEach { entries.remove(it) }
+        }
+        var totalChars = entries.sumOf { it.text.length }
+        while (totalChars > MAX_TOTAL_CHARS && entries.isNotEmpty()) {
+            val candidate = entries.filterNot { it.pinned }.minByOrNull { it.createdAt }
+                ?: entries.minByOrNull { it.createdAt }
+                ?: break
+            entries.remove(candidate)
+            totalChars -= candidate.text.length
+        }
     }
 
     fun togglePin(context: Context, id: String): List<ClipEntry> {

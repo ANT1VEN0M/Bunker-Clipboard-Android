@@ -14,4 +14,9 @@
     <color name="bunker_warning">#e5ae4b</color>
     <color name="bunker_error">#e0444e</color>
     <color name="bunker_info">#75a7e8</color>
+    <color name="bunker_gradient_start">#181b21</color>
+    <color name="bunker_gradient_end">#111318</color>
+    <color name="bunker_red_deep">#7f1d24</color>
+    <color name="bunker_red_highlight">#f06069</color>
+    <color name="bunker_border_soft">#21252c</color>
 </resources>

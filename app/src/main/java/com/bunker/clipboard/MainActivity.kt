@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -29,7 +30,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var autoSaveSwitch: SwitchCompat
     private val prefs by lazy { getSharedPreferences("bunker_clipboard", MODE_PRIVATE) }
     private var lastClipboardText: String = ""
+    private var lastClipboardHash: String = ""
     private var entries: List<ClipEntry> = emptyList()
+    private val captureRunnable = Runnable {
+        if (hasWindowFocus()) {
+            captureClipboard(autoSave = autoSaveSwitch.isChecked)
+        } else {
+            refreshClipboardPreview()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,11 +53,22 @@ class MainActivity : AppCompatActivity() {
         clearButton = findViewById(R.id.clearButton)
         autoSaveSwitch = findViewById(R.id.autoSaveSwitch)
 
-        lastClipboardText = prefs.getString("last_clipboard", "").orEmpty()
+        val legacyClipboard = prefs.getString("last_clipboard", "").orEmpty()
+        lastClipboardText = legacyClipboard
+        lastClipboardHash = prefs.getString("last_clipboard_hash", "").orEmpty()
+            .ifBlank { hashText(legacyClipboard) }
+        if (legacyClipboard.isNotEmpty()) {
+            // Migrate legacy plain-text storage to a hash to keep prefs small.
+            prefs.edit()
+                .putString("last_clipboard_hash", lastClipboardHash)
+                .remove("last_clipboard")
+                .apply()
+        }
         autoSaveSwitch.isChecked = prefs.getBoolean("auto_save", true)
         autoSaveSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean("auto_save", checked).apply()
             if (checked && hasWindowFocus()) {
+                window.decorView.removeCallbacks(captureRunnable)
                 window.decorView.post { captureClipboard(autoSave = true) }
             }
         }
@@ -59,6 +79,12 @@ class MainActivity : AppCompatActivity() {
             onDelete = { deleteEntry(it) }
         )
         listView.layoutManager = LinearLayoutManager(this)
+        listView.itemAnimator = DefaultItemAnimator().apply {
+            addDuration = 180
+            removeDuration = 160
+            moveDuration = 160
+            changeDuration = 160
+        }
         listView.adapter = adapter
 
         saveClipboardButton.setOnClickListener { saveCurrentClipboard() }
@@ -83,30 +109,38 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // On Android 10+ the clipboard is readable only when the window has focus.
-        window.decorView.postDelayed({
-            if (hasWindowFocus()) {
-                captureClipboard(autoSave = autoSaveSwitch.isChecked)
-            } else {
-                refreshClipboardPreview()
-            }
-        }, 300)
+        window.decorView.removeCallbacks(captureRunnable)
+        window.decorView.postDelayed(captureRunnable, 300)
+    }
+
+    override fun onPause() {
+        window.decorView.removeCallbacks(captureRunnable)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        window.decorView.removeCallbacks(captureRunnable)
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            window.decorView.post {
-                captureClipboard(autoSave = autoSaveSwitch.isChecked)
-            }
+            window.decorView.removeCallbacks(captureRunnable)
+            window.decorView.post(captureRunnable)
         }
     }
 
     private fun handleShareIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
-        val shared = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        val shared = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        if (shared.isBlank()) {
+            intent.action = null
+            return
+        }
         val (updated, added) = ClipboardStore.add(this, shared)
         entries = updated
-        rememberClipboard(shared.trim())
+        rememberClipboard(shared)
         if (added != null) {
             Toast.makeText(this, "Текст сохранён в историю", Toast.LENGTH_SHORT).show()
         }
@@ -121,10 +155,21 @@ class MainActivity : AppCompatActivity() {
         return clip.getItemAt(0)?.coerceToText(this)?.toString().orEmpty().trim()
     }
 
+    private fun hashText(text: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
     private fun rememberClipboard(text: String) {
         if (text == lastClipboardText) return
         lastClipboardText = text
-        prefs.edit().putString("last_clipboard", text).apply()
+        val digest = hashText(text)
+        if (digest == lastClipboardHash) return
+        lastClipboardHash = digest
+        prefs.edit()
+            .putString("last_clipboard_hash", digest)
+            .remove("last_clipboard")
+            .apply()
     }
 
     private fun updatePreview(text: String) {
@@ -206,7 +251,15 @@ class MainActivity : AppCompatActivity() {
             .filter { query.isEmpty() || it.text.contains(query, ignoreCase = true) }
             .sortedWith(compareByDescending<ClipEntry> { it.pinned }.thenByDescending { it.createdAt })
         adapter.submit(visible)
-        countView.text = "ЗАПИСЕЙ: ${visible.size}"
+        countView.text = if (query.isEmpty()) {
+            "ЗАПИСЕЙ: ${visible.size}"
+        } else {
+            "НАЙДЕНО: ${visible.size} ИЗ ${entries.size}"
+        }
+        emptyView.text = when {
+            entries.isEmpty() -> "История пока пустая.\nСкопируй текст и нажми «Сохранить из буфера»\nили поделись текстом в Bunker Clipboard."
+            else -> "По запросу «$query» ничего не найдено.\nИзмени запрос или очисти поиск."
+        }
         emptyView.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
         listView.visibility = if (visible.isEmpty()) View.GONE else View.VISIBLE
         clearButton.visibility = if (entries.isEmpty()) View.GONE else View.VISIBLE
