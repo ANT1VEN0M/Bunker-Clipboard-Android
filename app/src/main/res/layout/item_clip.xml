@@ -36,7 +36,7 @@
         <TextView
             android:id="@+id/copyButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="@dimen/bunker_touch_target"
             android:background="@drawable/bunker_button_primary"
             android:clickable="true"
             android:focusable="true"
@@ -45,7 +45,7 @@
             android:letterSpacing="0.04"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="КОПИРОВАТЬ"
+            android:text="Копировать"
             android:textColor="@color/bunker_text"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
         <TextView
             android:id="@+id/pinButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="@dimen/bunker_touch_target"
             android:layout_marginStart="6dp"
             android:background="@drawable/bunker_button_secondary"
             android:clickable="true"
@@ -63,7 +63,7 @@
             android:letterSpacing="0.04"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="ЗАКРЕПИТЬ"
+            android:text="Закрепить"
             android:textColor="@color/bunker_text_secondary"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -76,7 +76,7 @@
         <TextView
             android:id="@+id/deleteButton"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="@dimen/bunker_touch_target"
             android:background="@drawable/bunker_button_secondary"
             android:clickable="true"
             android:focusable="true"
@@ -85,7 +85,7 @@
             android:letterSpacing="0.04"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="УДАЛИТЬ"
+            android:text="Удалить"
             android:textColor="@color/bunker_red"
             android:textSize="10sp"
             android:textStyle="bold" />
